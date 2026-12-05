@@ -1,0 +1,48 @@
+<div class="container py-4" style="max-width: 540px">
+  <h2 class="h4 mb-3">Nueva foto</h2>
+
+  <form (ngSubmit)="guardar()">
+    <input
+      class="form-control mb-2"
+      type="text"
+      name="titulo"
+      placeholder="Título"
+      [(ngModel)]="titulo"
+    />
+
+    <input
+      class="form-control mb-2"
+      type="text"
+      name="ruta"
+      placeholder="URL de la imagen"
+      [(ngModel)]="ruta"
+    />
+
+    <input
+      class="form-control mb-3"
+      type="number"
+      step="0.1"
+      name="calificacion"
+      placeholder="Calificación"
+      [(ngModel)]="calificacion"
+    />
+
+    <input
+      class="form-control mb-3"
+      type="text"
+      name="etiquetas"
+      placeholder="Etiquetas separadas por coma"
+      [(ngModel)]="etiquetas"
+    />
+
+    @if (errores().length > 0) {
+      <div class="alert alert-danger py-2">
+        @for (err of errores(); track err) {
+          <div>{{ err }}</div>
+        }
+      </div>
+    }
+
+    <button class="btn btn-primary w-100" type="submit">Guardar</button>
+  </form>
+</div>
