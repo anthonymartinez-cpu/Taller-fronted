@@ -29,4 +29,8 @@ export class FotosService {
   eliminar(id: number) {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
+
+  actualizarCalificacion(id: number, calificacion: number) {
+    return this.http.patch<Foto>(`${this.url}/${id}`, { calificacion });
+  }
 }

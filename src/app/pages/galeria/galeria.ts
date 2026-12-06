@@ -17,6 +17,8 @@ export class Galeria implements OnInit {
   protected total = signal(0);
   protected cargando = signal(true);
   protected busqueda = signal('');
+  protected paginaActual = signal(1);
+  protected limite = signal(12);
 
   ngOnInit() {
     this.cargar();
@@ -25,12 +27,45 @@ export class Galeria implements OnInit {
   cargar() {
     this.cargando.set(true);
     this.fotosService
-      .listar({ q: this.busqueda(), limit: 12 })
+      .listar({
+        q: this.busqueda(),
+        page: this.paginaActual(),
+        limit: this.limite(),
+      })
       .subscribe((pagina) => {
         this.fotos.set(pagina.data);
         this.total.set(pagina.total);
         this.cargando.set(false);
       });
+  }
+
+  buscar() {
+    this.paginaActual.set(1);
+    this.cargar();
+  }
+
+  cambiarPagina(nuevaPagina: number) {
+    if (nuevaPagina < 1) return;
+    this.paginaActual.set(nuevaPagina);
+    this.cargar();
+  }
+
+  cambiarCalificacion(foto: Foto, valor: string) {
+    const nuevaNota = Number(valor);
+    if (Number.isNaN(nuevaNota)) return;
+
+    this.fotosService.actualizarCalificacion(foto.id, nuevaNota).subscribe({
+      next: (actualizada) =>
+        this.fotos.update((lista) =>
+          lista.map((f) =>
+            f.id === foto.id
+              ? { ...f, calificacion: actualizada?.calificacion ?? nuevaNota }
+              : f
+          )
+        ),
+      error: (e) =>
+        alert(e.status === 403 ? 'Solo un admin puede editar' : 'Error al actualizar'),
+    });
   }
 
   eliminar(foto: Foto) {

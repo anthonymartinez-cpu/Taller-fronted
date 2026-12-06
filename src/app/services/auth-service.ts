@@ -30,4 +30,18 @@ export class AuthService {
     this.token.set(null);
     this.router.navigate(['/login']);
   }
+
+  registro(datos: { email: string; password: string; nombre?: string }) {
+    return this.http
+      .post<{ access_token?: string; token?: string }>(`${API_URL}/auth/registro`, datos)
+      .pipe(
+        tap((res) => {
+          const jwt = res.access_token ?? res.token;
+          if (jwt) {
+            localStorage.setItem('token', jwt); // o la clave que uses en login
+            this.token.set(jwt); // o el nombre de tu signal
+}
+        })
+      );
+  }
 }

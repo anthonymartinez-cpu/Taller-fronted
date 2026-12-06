@@ -1,5 +1,5 @@
 <div class="container py-4">
-  <form class="input-group mb-3" (ngSubmit)="cargar()">
+  <form class="input-group mb-3" (ngSubmit)="buscar()">
     <input
       type="text"
       class="form-control"
@@ -25,7 +25,29 @@
               @for (e of foto.etiquetas; track e.id) {
                 <span class="badge text-bg-secondary me-1">{{ e.texto }}</span>
               }
+
+              @if (auth.autenticado()) {
+                <div class="input-group input-group-sm mt-2">
+                  <input
+                    #notaInput
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="5"
+                    class="form-control"
+                    [value]="foto.calificacion"
+                  />
+                  <button
+                    class="btn btn-outline-primary"
+                    type="button"
+                    (click)="cambiarCalificacion(foto, notaInput.value)"
+                  >
+                    Calificar
+                  </button>
+                </div>
+              }
             </div>
+
             @if (auth.autenticado()) {
               <button
                 class="btn btn-sm btn-outline-danger m-2"
@@ -40,6 +62,28 @@
       } @empty {
         <p>No hay fotos.</p>
       }
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [disabled]="paginaActual() <= 1"
+        (click)="cambiarPagina(paginaActual() - 1)"
+      >
+        Anterior
+      </button>
+
+      <span class="text-muted">Página {{ paginaActual() }}</span>
+
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [disabled]="paginaActual() * limite() >= total()"
+        (click)="cambiarPagina(paginaActual() + 1)"
+      >
+        Siguiente
+      </button>
     </div>
   }
 </div>
